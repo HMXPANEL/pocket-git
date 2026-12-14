@@ -8,7 +8,7 @@ android {
 
 	defaultConfig {
 		applicationId "com.aor.pocketgit"
-		minSdk 16
+		minSdk 24
 		targetSdk 34
 		multiDexEnabled true
 		versionCode 160
@@ -17,7 +17,8 @@ android {
 
 	buildTypes {
 		release {
-			minifyEnabled false
+			minifyEnabled true
+			shrinkResources true
 			proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
 		}
 	}
@@ -47,5 +48,4 @@ dependencies {
 	implementation "com.afollestad.material-dialogs:core:0.9.6.0"
 	implementation "com.github.bumptech.glide:glide:4.16.0"
 	annotationProcessor "com.github.bumptech.glide:compiler:4.16.0"
-	implementation "androidx.multidex:multidex:2.0.1"
 }

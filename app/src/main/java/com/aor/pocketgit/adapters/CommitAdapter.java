@@ -33,13 +33,17 @@ public class CommitAdapter extends BaseAdapter {
     public CommitAdapter(Context context, PlotCommitList<PlotLane> plotCommitList) {
         this.mContext = context;
         this.mPlotCommitList = plotCommitList;
+        refreshWidth();
+        this.mGravatar = PreferenceManager.getDefaultSharedPreferences(context).getBoolean("pref_gravatar", true);
+    }
+
+    public void refreshWidth() {
         int maxLanes = 0;
-        Iterator it = plotCommitList.iterator();
+        Iterator it = this.mPlotCommitList.iterator();
         while (it.hasNext()) {
             maxLanes = Math.max(maxLanes, ((PlotCommit) it.next()).getLane().getPosition());
         }
         this.mWidth = TypedValue.applyDimension(1, (float) (((maxLanes + 1) * PlotLaneView.RADIUS * 2) + 4), this.mContext.getResources().getDisplayMetrics());
-        this.mGravatar = PreferenceManager.getDefaultSharedPreferences(context).getBoolean("pref_gravatar", true);
     }
 
     public View getView(int position, View convertView, ViewGroup parent) {

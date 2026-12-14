@@ -36,4 +36,12 @@
 			android:title="Manage external storage"
 			android:key="pref_manage_external_storage" />
 	</androidx.preference.PreferenceCategory>
+	<androidx.preference.PreferenceCategory
+		android:title="SSH">
+		<androidx.preference.Preference
+			android:title="Import known_hosts"
+			android:key="pref_import_known_hosts"
+			android:summary="No known_hosts file yet. Tap to import."
+			android:dialogTitle="Import known_hosts" />
+	</androidx.preference.PreferenceCategory>
 </androidx.preference.PreferenceScreen>

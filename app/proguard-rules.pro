@@ -19,3 +19,24 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# --- Pocket Git release rules ---
+# Preserve source/line info in stack traces.
+-keepattributes SourceFile,LineNumberTable
+
+# JGit and JSch are used heavily via reflection / ServiceLoader
+# (transports, SSH session factories); keep them intact for now.
+-keep class org.eclipse.jgit.** { *; }
+-keep class com.jcraft.jsch.** { *; }
+
+# Legacy dialogs library (pre-AndroidX, jetified) uses reflection.
+-keep class com.afollestad.materialdialogs.** { *; }
+
+# Guard against R8 warnings for optional desktop-only dependencies
+# referenced by JGit/JSch on Android.
+-dontwarn java.awt.**
+-dontwarn javax.swing.**
+-dontwarn org.slf4j.**
+-dontwarn org.apache.commons.**
+-dontwarn com.jcraft.jsch.jce.**
+-dontwarn org.eclipse.jgit.**

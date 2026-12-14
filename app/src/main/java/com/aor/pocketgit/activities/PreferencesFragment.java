@@ -12,8 +12,14 @@ import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceGroup;
 import androidx.preference.PreferenceManager;
 import android.provider.Settings;
+import android.util.Log;
 import android.widget.Toast;
 import com.aor.pocketgit.R;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
 
 public class PreferencesFragment extends PreferenceFragmentCompat implements SharedPreferences.OnSharedPreferenceChangeListener {
     public void onCreate(Bundle savedInstanceState) {
@@ -48,6 +54,81 @@ public class PreferencesFragment extends PreferenceFragmentCompat implements Sha
             }
         });
         manageExternalStoragePref.setEnabled(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S);
+        Preference importKnownHostsPref = findPreference("pref_import_known_hosts");
+        updateKnownHostsSummary(importKnownHostsPref);
+        importKnownHostsPref.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
+            public boolean onPreferenceClick(Preference preference) {
+                File base = getActivity().getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS);
+                Intent intent = new Intent(getActivity(), PickerActivity.class);
+                intent.putExtra("local_path", base != null ? base.getAbsolutePath() : Environment.getExternalStorageDirectory().getAbsolutePath());
+                intent.putExtra("request_code", 2);
+                PreferencesFragment.this.startActivityForResult(intent, 3);
+                return true;
+            }
+        });
+    }
+
+    private File getKnownHostsFile() {
+        return new File(new File(getActivity().getFilesDir(), ".ssh"), "known_hosts");
+    }
+
+    private void updateKnownHostsSummary(Preference preference) {
+        if (preference == null || getActivity() == null) {
+            return;
+        }
+        File knownHosts = getKnownHostsFile();
+        if (knownHosts.exists()) {
+            preference.setSummary("known_hosts present (" + knownHosts.length() + " bytes). Tap to replace.");
+        } else {
+            preference.setSummary("No known_hosts file yet. Tap to import.");
+        }
+    }
+
+    private void importKnownHosts(final String sourcePath) {
+        new Thread(new Runnable() {
+            public void run() {
+                boolean success = false;
+                InputStream in = null;
+                OutputStream out = null;
+                try {
+                    File target = getKnownHostsFile();
+                    target.getParentFile().mkdirs();
+                    in = new FileInputStream(new File(sourcePath));
+                    out = new FileOutputStream(target);
+                    byte[] buffer = new byte[8192];
+                    int read;
+                    while ((read = in.read(buffer)) != -1) {
+                        out.write(buffer, 0, read);
+                    }
+                    out.flush();
+                    success = true;
+                } catch (Exception e) {
+                    Log.e("Pocket Git", "Failed to import known_hosts", e);
+                } finally {
+                    try {
+                        if (in != null) {
+                            in.close();
+                        }
+                    } catch (Exception ignored) {
+                    }
+                    try {
+                        if (out != null) {
+                            out.close();
+                        }
+                    } catch (Exception ignored) {
+                    }
+                }
+                final boolean imported = success;
+                if (getActivity() != null) {
+                    getActivity().runOnUiThread(new Runnable() {
+                        public void run() {
+                            Toast.makeText(getActivity(), imported ? "known_hosts imported." : "Failed to import known_hosts.", Toast.LENGTH_LONG).show();
+                            updateKnownHostsSummary(findPreference("pref_import_known_hosts"));
+                        }
+                    });
+                }
+            }
+        }).start();
     }
 
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
@@ -82,6 +163,12 @@ public class PreferencesFragment extends PreferenceFragmentCompat implements Sha
         	}
         	if (requestCode == 2) {
         		Toast.makeText(getActivity(), "Permission granted.", Toast.LENGTH_LONG).show();
+        	}
+        	if (requestCode == 3) {
+        		String selectedFile = data.getStringExtra("selected_file");
+        		if (selectedFile != null) {
+        			importKnownHosts(selectedFile);
+        		}
         	}
         }
 	}
