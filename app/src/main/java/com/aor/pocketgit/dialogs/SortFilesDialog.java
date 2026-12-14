@@ -7,7 +7,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import androidx.preference.PreferenceManager;
-import com.afollestad.materialdialogs.MaterialDialog;
+import com.aor.pocketgit.ui.MaterialDialog;
 import com.aor.pocketgit.R;
 import com.aor.pocketgit.utils.FileComparator;
 import com.aor.pocketgit.utils.FontUtils;

@@ -5,7 +5,7 @@ import android.util.Log;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
-import com.afollestad.materialdialogs.MaterialDialog;
+import com.aor.pocketgit.ui.MaterialDialog;
 import com.aor.pocketgit.R;
 import com.aor.pocketgit.adapters.BranchArrayAdapter;
 import com.aor.pocketgit.utils.FontUtils;

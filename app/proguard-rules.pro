@@ -29,9 +29,6 @@
 -keep class org.eclipse.jgit.** { *; }
 -keep class com.jcraft.jsch.** { *; }
 
-# Legacy dialogs library (pre-AndroidX, jetified) uses reflection.
--keep class com.afollestad.materialdialogs.** { *; }
-
 # Guard against R8 warnings for optional desktop-only dependencies
 # referenced by JGit/JSch on Android.
 -dontwarn java.awt.**
