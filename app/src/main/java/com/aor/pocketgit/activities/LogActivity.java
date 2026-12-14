@@ -1,7 +1,6 @@
 package com.aor.pocketgit.activities;
 
 import android.content.Intent;
-import android.os.AsyncTask;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.MenuItem;
@@ -62,27 +61,25 @@ public class LogActivity extends UpdatableActivity {
                 }
             }
         });
-        new AsyncTask<Void, Void, PlotCommitList<PlotLane>>() {
-            protected void onPreExecute() {
-                LogActivity.this.findViewById(R.id.progress).setVisibility(0);
+        findViewById(R.id.progress).setVisibility(0);
+        new Thread(new Runnable() {
+            public void run() {
+                final PlotCommitList<PlotLane> result = LogActivity.this.initializeList();
+                LogActivity.this.runOnUiThread(new Runnable() {
+                    public void run() {
+                        LogActivity.this.findViewById(R.id.progress).setVisibility(8);
+                        if (result == null) {
+                            LogActivity.this.finish();
+                        } else {
+                            LogActivity.this.mCommitList = result;
+                            LogActivity.this.mExhausted = result.size() < LogActivity.PAGE_SIZE;
+                            LogActivity.this.mAdapter = new CommitAdapter(LogActivity.this, result);
+                            ((ListView) LogActivity.this.findViewById(R.id.list_log)).setAdapter(LogActivity.this.mAdapter);
+                        }
+                    }
+                });
             }
-
-            protected PlotCommitList<PlotLane> doInBackground(Void... params) {
-                return LogActivity.this.initializeList();
-            }
-
-            protected void onPostExecute(PlotCommitList<PlotLane> result) {
-                LogActivity.this.findViewById(R.id.progress).setVisibility(8);
-                if (result == null) {
-                    LogActivity.this.finish();
-                } else {
-                    LogActivity.this.mCommitList = result;
-                    LogActivity.this.mExhausted = result.size() < LogActivity.PAGE_SIZE;
-                    LogActivity.this.mAdapter = new CommitAdapter(LogActivity.this, result);
-                    ((ListView) LogActivity.this.findViewById(R.id.list_log)).setAdapter(LogActivity.this.mAdapter);
-                }
-            }
-        }.execute(new Void[0]);
+        }).start();
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
     }
 
@@ -108,26 +105,26 @@ public class LogActivity extends UpdatableActivity {
         }
         this.mLoadingMore = true;
         final int before = this.mCommitList.size();
-        new AsyncTask<Void, Void, Void>() {
-            protected Void doInBackground(Void... params) {
+        new Thread(new Runnable() {
+            public void run() {
                 try {
                     LogActivity.this.mCommitList.fillTo(before + PAGE_SIZE);
                 } catch (Exception e) {
                     Log.e("Pocket Git", "", e);
                 }
-                return null;
+                LogActivity.this.runOnUiThread(new Runnable() {
+                    public void run() {
+                        LogActivity.this.mLoadingMore = false;
+                        if (LogActivity.this.mCommitList.size() <= before) {
+                            LogActivity.this.mExhausted = true;
+                        } else {
+                            LogActivity.this.mAdapter.refreshWidth();
+                            LogActivity.this.mAdapter.notifyDataSetChanged();
+                        }
+                    }
+                });
             }
-
-            protected void onPostExecute(Void result) {
-                LogActivity.this.mLoadingMore = false;
-                if (LogActivity.this.mCommitList.size() <= before) {
-                    LogActivity.this.mExhausted = true;
-                } else {
-                    LogActivity.this.mAdapter.refreshWidth();
-                    LogActivity.this.mAdapter.notifyDataSetChanged();
-                }
-            }
-        }.execute(new Void[0]);
+        }).start();
     }
 
     public boolean onOptionsItemSelected(MenuItem item) {

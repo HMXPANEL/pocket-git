@@ -1,12 +1,13 @@
 package com.aor.pocketgit.services;
 
-import android.app.IntentService;
 import android.app.Notification;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
+import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
+import android.os.IBinder;
 import androidx.core.app.NotificationCompat;
 import com.aor.pocketgit.R;
 import com.aor.pocketgit.activities.FilesActivity;
@@ -14,8 +15,16 @@ import com.aor.pocketgit.activities.MainActivity;
 import com.aor.pocketgit.activities.UpdatableActivity;
 import com.aor.pocketgit.data.Project;
 import com.aor.pocketgit.database.ProjectsDataSource;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
-public abstract class GitService extends IntentService {
+/**
+ * Base class for background git operations. Replaces the deprecated
+ * IntentService with a plain Service processing start intents serially
+ * on a single-thread executor (same semantics: queued, one at a time,
+ * stops itself when the queue drains).
+ */
+public abstract class GitService extends Service {
     public static final String CHANNEL_ERROR_DESCRIPTION = "A git service has failed (clone, fetch, pull our push)";
     public static final String CHANNEL_ERROR_ID = "ERROR";
     public static final CharSequence CHANNEL_ERROR_NAME = "Service Error";
@@ -30,9 +39,47 @@ public abstract class GitService extends IntentService {
     protected int mId;
     private NotificationManager mNotifyManager;
     protected Project mProject;
+    private final ExecutorService mExecutor = Executors.newSingleThreadExecutor();
+    private int mOutstanding;
 
     public GitService(String name) {
-        super(name);
+        // Name kept for subclass compatibility; IntentService used it
+        // to name its worker thread, which the executor replaces.
+    }
+
+    @Override
+    public IBinder onBind(Intent intent) {
+        return null;
+    }
+
+    @Override
+    public int onStartCommand(final Intent intent, int flags, final int startId) {
+        synchronized (this) {
+            this.mOutstanding++;
+        }
+        this.mExecutor.execute(new Runnable() {
+            public void run() {
+                try {
+                    if (intent != null) {
+                        GitService.this.onHandleIntent(intent);
+                    }
+                } finally {
+                    synchronized (GitService.this) {
+                        GitService.this.mOutstanding--;
+                        if (GitService.this.mOutstanding == 0) {
+                            GitService.this.stopSelf(startId);
+                        }
+                    }
+                }
+            }
+        });
+        return START_NOT_STICKY;
+    }
+
+    @Override
+    public void onDestroy() {
+        this.mExecutor.shutdown();
+        super.onDestroy();
     }
 
     protected void onHandleIntent(Intent intent) {

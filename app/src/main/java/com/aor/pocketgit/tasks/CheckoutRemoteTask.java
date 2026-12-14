@@ -1,13 +1,22 @@
 package com.aor.pocketgit.tasks;
 
-import android.os.AsyncTask;
+import android.os.Handler;
+import android.os.Looper;
 import org.eclipse.jgit.api.CreateBranchCommand;
 import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.api.errors.CheckoutConflictException;
 import org.eclipse.jgit.api.errors.RefAlreadyExistsException;
 import org.eclipse.jgit.lib.Repository;
 
-public class CheckoutRemoteTask extends AsyncTask<Object, Void, Exception> {
+/**
+ * Runs a remote-branch checkout on a background thread and reports the
+ * result on the main thread. Replaces the deprecated AsyncTask; the
+ * public API (setListener(...).execute(repository, name, remote)) is
+ * unchanged.
+ */
+public class CheckoutRemoteTask {
+    private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
+
     private CheckoutRemoteListener mListener;
     private String mName;
 
@@ -23,16 +32,27 @@ public class CheckoutRemoteTask extends AsyncTask<Object, Void, Exception> {
         void remoteCheckedOut(String str);
     }
 
-    protected void onPreExecute() {
-        this.mListener.checkoutStarted();
+    public void execute(final Object... params) {
+        if (this.mListener != null) {
+            this.mListener.checkoutStarted();
+        }
+        new Thread(new Runnable() {
+            public void run() {
+                final Exception result = doInBackground(params);
+                MAIN_HANDLER.post(new Runnable() {
+                    public void run() {
+                        onPostExecute(result);
+                    }
+                });
+            }
+        }).start();
     }
 
-    protected Exception doInBackground(Object... params) {
+    private Exception doInBackground(Object... params) {
         Repository repository = (Repository) params[0];
         this.mName = (String) params[1];
         try {
-            // TODO: String or RevCommit
-			new Git(repository).checkout().setCreateBranch(true).setName(this.mName).setUpstreamMode(CreateBranchCommand.SetupUpstreamMode.TRACK).setStartPoint((String) params[2]).call();
+            new Git(repository).checkout().setCreateBranch(true).setName(this.mName).setUpstreamMode(CreateBranchCommand.SetupUpstreamMode.TRACK).setStartPoint((String) params[2]).call();
             repository.close();
             return null;
         } catch (Exception e) {
@@ -44,7 +64,7 @@ public class CheckoutRemoteTask extends AsyncTask<Object, Void, Exception> {
         }
     }
 
-    protected void onPostExecute(Exception e) {
+    private void onPostExecute(Exception e) {
         if (this.mListener == null) {
             return;
         }

@@ -1,13 +1,21 @@
 package com.aor.pocketgit.tasks;
 
-import android.os.AsyncTask;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.api.errors.CheckoutConflictException;
 import org.eclipse.jgit.lib.Constants;
 import org.eclipse.jgit.lib.Repository;
 
-public class CheckoutLocalTask extends AsyncTask<Object, Void, Exception> {
+/**
+ * Runs a local checkout on a background thread and reports the result
+ * on the main thread. Replaces the deprecated AsyncTask; the public
+ * API (setListener(...).execute(repository, name)) is unchanged.
+ */
+public class CheckoutLocalTask {
+    private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
+
     private String mDisplayName;
     private CheckoutTaskListener mListener;
 
@@ -19,7 +27,20 @@ public class CheckoutLocalTask extends AsyncTask<Object, Void, Exception> {
         void error(String str);
     }
 
-    protected Exception doInBackground(Object... params) {
+    public void execute(final Object... params) {
+        new Thread(new Runnable() {
+            public void run() {
+                final Exception result = doInBackground(params);
+                MAIN_HANDLER.post(new Runnable() {
+                    public void run() {
+                        onPostExecute(result);
+                    }
+                });
+            }
+        }).start();
+    }
+
+    private Exception doInBackground(Object... params) {
         Repository repository = (Repository) params[0];
         String name = (String) params[1];
         this.mDisplayName = name.substring(0, 8);
@@ -43,7 +64,7 @@ public class CheckoutLocalTask extends AsyncTask<Object, Void, Exception> {
         }
     }
 
-    protected void onPostExecute(Exception e) {
+    private void onPostExecute(Exception e) {
         if (this.mListener == null) {
             return;
         }

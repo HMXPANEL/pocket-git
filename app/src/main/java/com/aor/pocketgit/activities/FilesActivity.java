@@ -6,7 +6,6 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.net.Uri;
-import android.os.AsyncTask;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -629,52 +628,49 @@ public class FilesActivity extends UpdatableActivity {
     }
 
     private void refreshStatus() {
-        new AsyncTask<Void, Void, Boolean>() {
-            boolean patternError = false;
-
-            protected void onPreExecute() {
-                try {
-                    FilesActivity.this.findViewById(R.id.progress).setVisibility(0);
-                } catch (Exception e) {
-                }
-            }
-
-            protected Boolean doInBackground(Void... params) {
+        try {
+            findViewById(R.id.progress).setVisibility(0);
+        } catch (Exception e) {
+        }
+        final boolean[] patternError = new boolean[] { false };
+        new Thread(new Runnable() {
+            public void run() {
+                boolean success = false;
                 try {
                     Repository repository = FilesActivity.this.getRepository(FilesActivity.this.mProject);
                     FilesActivity.this.mStatus = new Git(repository).status().call();
                     repository.close();
-                    return true;
+                    success = true;
                 } catch (PatternSyntaxException e) {
-                    this.patternError = true;
-                    return false;
+                    patternError[0] = true;
                 } catch (Exception e2) {
                     Log.e("PocketGit", "", e2);
-                    return false;
                 }
-            }
-
-            protected void onPostExecute(Boolean result) {
-                try {
-                    FilesActivity.this.findViewById(R.id.progress).setVisibility(8);
-                } catch (Exception e) {
-                }
-                if (result.booleanValue()) {
-                    FilesActivity.this.refreshFiles(true);
-                    return;
-                }
-                View.OnClickListener retryAction = new View.OnClickListener() {
-                    public void onClick(View v) {
-                        FilesActivity.this.refreshStatus();
+                final boolean result = success;
+                FilesActivity.this.runOnUiThread(new Runnable() {
+                    public void run() {
+                        try {
+                            FilesActivity.this.findViewById(R.id.progress).setVisibility(8);
+                        } catch (Exception e) {
+                        }
+                        if (result) {
+                            FilesActivity.this.refreshFiles(true);
+                            return;
+                        }
+                        View.OnClickListener retryAction = new View.OnClickListener() {
+                            public void onClick(View v) {
+                                FilesActivity.this.refreshStatus();
+                            }
+                        };
+                        if (patternError[0]) {
+                            FilesActivity.this.showSnackBar(FilesActivity.this.findViewById(R.id.list_files), "Failed to parse .gitignore", -1, "Retry", retryAction);
+                        } else {
+                            FilesActivity.this.showSnackBar(FilesActivity.this.findViewById(R.id.list_files), "Error calculating status", -1, "Retry", retryAction);
+                        }
                     }
-                };
-                if (this.patternError) {
-                    FilesActivity.this.showSnackBar(FilesActivity.this.findViewById(R.id.list_files), "Failed to parse .gitignore", -1, "Retry", retryAction);
-                } else {
-                    FilesActivity.this.showSnackBar(FilesActivity.this.findViewById(R.id.list_files), "Error calculating status", -1, "Retry", retryAction);
-                }
+                });
             }
-        }.execute(new Void[0]);
+        }).start();
     }
 
     private List<GitFile> getFiles(File folder) {
@@ -1625,7 +1621,7 @@ public class FilesActivity extends UpdatableActivity {
         search.setSearchableInfo(((SearchManager) getSystemService("search")).getSearchableInfo(getComponentName()));
         search.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
             boolean isShowingSearch = false;
-            public AsyncTask<String, Void, List<GitFile>> mTask;
+            public SearchTask mTask;
 
             public boolean onQueryTextSubmit(String query) {
                 performSearch(query);
@@ -1640,7 +1636,7 @@ public class FilesActivity extends UpdatableActivity {
             private void performSearch(String query) {
                 if (FilesActivity.this.mListFiles.getAdapter() != null) {
                     if (this.mTask != null) {
-                        this.mTask.cancel(true);
+                        this.mTask.cancel();
                     }
                     FilesActivity.this.findViewById(R.id.progress).setVisibility(8);
                     if (query.trim().equals("") && this.isShowingSearch) {
@@ -1653,7 +1649,8 @@ public class FilesActivity extends UpdatableActivity {
                             ((GitFileAdapter) FilesActivity.this.mListFiles.getAdapter()).refill(new LinkedList<>());
                         }
                         this.isShowingSearch = true;
-                        this.mTask = new SearchTask(FilesActivity.this.mCurrentFolder).execute(new String[] { query });
+                        this.mTask = new SearchTask(FilesActivity.this.mCurrentFolder);
+                        this.mTask.execute(query);
                     }
                 }
             }
@@ -1811,21 +1808,47 @@ public class FilesActivity extends UpdatableActivity {
         }
     }
 
-    class SearchTask extends AsyncTask<String, Void, List<GitFile>> {
+    class SearchTask {
         private final File mFolder;
+        private Thread mThread;
+        private volatile boolean mCancelled;
 
         public SearchTask(File folder) {
             this.mFolder = folder;
         }
 
-        protected void onPreExecute() {
+        public void execute(final String query) {
             FilesActivity.this.findViewById(R.id.progress).setVisibility(0);
+            this.mThread = new Thread(new Runnable() {
+                public void run() {
+                    final List<GitFile> result = SearchTask.this.doInBackground(query);
+                    if (!SearchTask.this.mCancelled) {
+                        FilesActivity.this.runOnUiThread(new Runnable() {
+                            public void run() {
+                                SearchTask.this.onPostExecute(result);
+                            }
+                        });
+                    }
+                }
+            });
+            this.mThread.start();
         }
 
-        protected List<GitFile> doInBackground(String... strArr) {
+        public void cancel() {
+            this.mCancelled = true;
+            if (this.mThread != null) {
+                this.mThread.interrupt();
+            }
+        }
+
+        private boolean isCancelled() {
+            return this.mCancelled || Thread.currentThread().isInterrupted();
+        }
+
+        private List<GitFile> doInBackground(String query) {
             List<GitFile> result = new ArrayList<>();
             try {
-                File[] searchFiles = FileUtils.searchFiles(this.mFolder, strArr[0], new File(FilesActivity.this.mProject.getLocalPath() + "/.git"));
+                File[] searchFiles = FileUtils.searchFiles(this.mFolder, query, new File(FilesActivity.this.mProject.getLocalPath() + "/.git"));
                 if (!isCancelled()) {
                     if (searchFiles != null) {
                         for (File file : searchFiles) {

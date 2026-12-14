@@ -1,6 +1,5 @@
 package com.aor.pocketgit.activities;
 
-import android.os.AsyncTask;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.MenuItem;
@@ -38,24 +37,22 @@ public class BlameActivity extends UpdatableActivity {
         this.mProject = datasource.getProject(id);
         datasource.close();
         this.mPath = getIntent().getStringExtra(ConfigConstants.CONFIG_KEY_PATH);
-        new AsyncTask<Void, Void, List<BlameLine>>() {
-            protected void onPreExecute() {
-                BlameActivity.this.findViewById(R.id.progress).setVisibility(0);
+        findViewById(R.id.progress).setVisibility(0);
+        new Thread(new Runnable() {
+            public void run() {
+                final List<BlameLine> result = BlameActivity.this.update();
+                BlameActivity.this.runOnUiThread(new Runnable() {
+                    public void run() {
+                        BlameActivity.this.findViewById(R.id.progress).setVisibility(8);
+                        if (result == null) {
+                            BlameActivity.this.finish();
+                        } else {
+                            ((ListView) BlameActivity.this.findViewById(R.id.list_blame)).setAdapter(new BlameLineAdapter(BlameActivity.this, result));
+                        }
+                    }
+                });
             }
-
-            protected List<BlameLine> doInBackground(Void... params) {
-                return BlameActivity.this.update();
-            }
-
-            protected void onPostExecute(List<BlameLine> result) {
-                BlameActivity.this.findViewById(R.id.progress).setVisibility(8);
-                if (result == null) {
-                    BlameActivity.this.finish();
-                } else {
-                    ((ListView) BlameActivity.this.findViewById(R.id.list_blame)).setAdapter(new BlameLineAdapter(BlameActivity.this, result));
-                }
-            }
-        }.execute(new Void[0]);
+        }).start();
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
     }
 
