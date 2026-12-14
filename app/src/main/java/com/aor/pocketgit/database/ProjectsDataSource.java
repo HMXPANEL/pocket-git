@@ -6,6 +6,7 @@ import android.database.Cursor;
 import android.database.SQLException;
 import android.database.sqlite.SQLiteDatabase;
 import com.aor.pocketgit.data.Project;
+import com.aor.pocketgit.utils.CredentialCrypto;
 import java.util.ArrayList;
 import java.util.List;
 import org.eclipse.jgit.lib.ConfigConstants;
@@ -40,7 +41,7 @@ public class ProjectsDataSource {
     }
 
     private Project cursorToProject(Cursor cursor) {
-        return new Project(cursor.getInt(0), cursor.getString(1), cursor.getString(2), cursor.getString(3), cursor.getInt(4), cursor.getString(5), cursor.getString(6), cursor.getString(7), cursor.getString(8));
+        return new Project(cursor.getInt(0), cursor.getString(1), cursor.getString(2), cursor.getString(3), cursor.getInt(4), cursor.getString(5), CredentialCrypto.decrypt(cursor.getString(6)), CredentialCrypto.decrypt(cursor.getString(7)), cursor.getString(8));
     }
 
     public void createProject(String name, String url, String localPath, int authentication, String username, String password, String privateKey) {
@@ -50,8 +51,8 @@ public class ProjectsDataSource {
         values.put("local_path", localPath);
         values.put("authentication", Integer.valueOf(authentication));
         values.put("username", username);
-        values.put("password", password);
-        values.put("privatekey", privateKey);
+        values.put("password", CredentialCrypto.encrypt(password));
+        values.put("privatekey", CredentialCrypto.encrypt(privateKey));
         values.put("state", Project.STATE_UNKNOWN);
         this.database.insert("projects", (String) null, values);
     }
@@ -63,8 +64,8 @@ public class ProjectsDataSource {
         values.put("local_path", localPath);
         values.put("authentication", Integer.valueOf(authentication));
         values.put("username", username);
-        values.put("password", password);
-        values.put("privatekey", privateKey);
+        values.put("password", CredentialCrypto.encrypt(password));
+        values.put("privatekey", CredentialCrypto.encrypt(privateKey));
         this.database.update("projects", values, "id = ?", new String[] { id });
     }
 
@@ -96,7 +97,7 @@ public class ProjectsDataSource {
 
     public void updatePassword(String id, String password) {
         ContentValues values = new ContentValues();
-        values.put("password", password);
+        values.put("password", CredentialCrypto.encrypt(password));
         this.database.update("projects", values, "id = ?", new String[]{id});
     }
 

@@ -1,5 +1,6 @@
 package com.aor.pocketgit.utils;
 
+import android.content.Context;
 import android.util.Log;
 import com.aor.pocketgit.data.GitFile;
 import com.aor.pocketgit.data.Project;
@@ -71,7 +72,29 @@ public class GitUtils {
         return false;
     }
 
-    private static void setPrivateKey(final String privateKey) {
+    private static File getKnownHostsFile(Context context) {
+        if (context == null) {
+            return null;
+        }
+        File dir = new File(context.getFilesDir(), ".ssh");
+        if (!dir.exists()) {
+            dir.mkdirs();
+        }
+        return new File(dir, "known_hosts");
+    }
+
+    private static void loadKnownHosts(JSch jsch, File knownHosts) {
+        if (jsch == null || knownHosts == null || !knownHosts.exists()) {
+            return;
+        }
+        try {
+            jsch.setKnownHosts(knownHosts.getAbsolutePath());
+        } catch (JSchException e) {
+            Log.e("Pocket Git", "Failed to load known_hosts", e);
+        }
+    }
+
+    private static void setPrivateKey(final String privateKey, final File knownHosts) {
         JSch.setLogger(new Logger() {
             public void log(int level, String message) {
                 Log.d("Pocket Git", message);
@@ -83,12 +106,13 @@ public class GitUtils {
         });
         SshSessionFactory.setInstance(new JschConfigSessionFactory() {
             protected void configure(OpenSshConfig.Host host, Session session) {
-                session.setConfig("StrictHostKeyChecking", "no");
+                session.setConfig("StrictHostKeyChecking", "yes");
                 session.setConfig("PreferredAuthentications", "publickey,password");
             }
 
             protected JSch getJSch(OpenSshConfig.Host arg0, FS arg1) throws JSchException {
                 JSch jsch = super.getJSch(arg0, arg1);
+                loadKnownHosts(jsch, knownHosts);
                 if (privateKey == null || privateKey.trim().equals("") || !new File(privateKey).exists()) {
                     jsch.removeAllIdentity();
                 } else {
@@ -109,7 +133,7 @@ public class GitUtils {
         });
     }
 
-    private static void setSSHPassword(final String password) {
+    private static void setSSHPassword(final String password, final File knownHosts) {
         JSch.setLogger(new Logger() {
             public void log(int level, String message) {
                 Log.d("Pocket Git", message);
@@ -121,14 +145,20 @@ public class GitUtils {
         });
         SshSessionFactory.setInstance(new JschConfigSessionFactory() {
             protected void configure(OpenSshConfig.Host host, Session session) {
-                session.setConfig("StrictHostKeyChecking", "no");
+                session.setConfig("StrictHostKeyChecking", "yes");
                 session.setConfig("PreferredAuthentications", "password,publickey");
                 session.setPassword(password);
+            }
+
+            protected JSch getJSch(OpenSshConfig.Host arg0, FS arg1) throws JSchException {
+                JSch jsch = super.getJSch(arg0, arg1);
+                loadKnownHosts(jsch, knownHosts);
+                return jsch;
             }
         });
     }
 
-    private static void setUnknownHost() {
+    private static void setUnknownHost(final File knownHosts) {
         JSch.setLogger(new Logger() {
             public void log(int level, String message) {
                 Log.d("Pocket Git", message);
@@ -140,7 +170,13 @@ public class GitUtils {
         });
         SshSessionFactory.setInstance(new JschConfigSessionFactory() {
             protected void configure(OpenSshConfig.Host host, Session session) {
-                session.setConfig("StrictHostKeyChecking", "no");
+                session.setConfig("StrictHostKeyChecking", "yes");
+            }
+
+            protected JSch getJSch(OpenSshConfig.Host arg0, FS arg1) throws JSchException {
+                JSch jsch = super.getJSch(arg0, arg1);
+                loadKnownHosts(jsch, knownHosts);
+                return jsch;
             }
         });
     }
@@ -171,7 +207,7 @@ public class GitUtils {
                 service.updateNotificationMessage(this.total, this.done, title, GitService.CHANNEL_START_ID);
             }
         });
-        setCredentials(project, clone);
+        setCredentials(project, clone, service);
         clone.call();
     }
 
@@ -252,7 +288,7 @@ public class GitUtils {
             }
         });
         pull.setRemote(remote);
-        setCredentials(project, pull);
+        setCredentials(project, pull, service);
         pull.call();
     }
 
@@ -283,7 +319,7 @@ public class GitUtils {
             }
         });
         fetch.setRemote(remote);
-        setCredentials(project, fetch);
+        setCredentials(project, fetch, service);
         fetch.call();
     }
 
@@ -317,7 +353,7 @@ public class GitUtils {
             push.setPushTags();
         }
         push.setRemote(remote);
-        setCredentials(project, push);
+        setCredentials(project, push, service);
         Iterable<PushResult> results = push.call();
         StringBuilder sb = new StringBuilder();
         for (PushResult r : results) {
@@ -341,16 +377,17 @@ public class GitUtils {
         return sb.toString();
     }
 
-    private static void setCredentials(Project project, TransportCommand command) {
+    private static void setCredentials(Project project, TransportCommand command, Context context) {
+        File knownHosts = getKnownHostsFile(context);
         if (project.getAuthentication() == 1) {
             command.setCredentialsProvider(new UsernamePasswordCredentialsProvider(project.getUsername(), CredentialStorage.getPassword(project)));
-            setSSHPassword(CredentialStorage.getPassword(project));
+            setSSHPassword(CredentialStorage.getPassword(project), knownHosts);
         }
         if (project.getAuthentication() == 2) {
-            setPrivateKey(project.getPrivateKey());
+            setPrivateKey(project.getPrivateKey(), knownHosts);
         }
         if (project.getAuthentication() == 0) {
-            setUnknownHost();
+            setUnknownHost(knownHosts);
         }
     }
 
