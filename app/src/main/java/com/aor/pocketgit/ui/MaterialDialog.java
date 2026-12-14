@@ -5,6 +5,7 @@ import android.content.DialogInterface;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.Window;
+import android.widget.Button;
 import android.widget.ScrollView;
 import androidx.appcompat.app.AlertDialog;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -21,8 +22,36 @@ import java.util.List;
 public class MaterialDialog {
 
     private AlertDialog mDialog;
+    private View mCustomView;
 
     private MaterialDialog() {
+    }
+
+    public Button getActionButton(DialogAction action) {
+        if (this.mDialog == null || action == null) {
+            return null;
+        }
+        switch (action) {
+            case POSITIVE:
+                return this.mDialog.getButton(DialogInterface.BUTTON_POSITIVE);
+            case NEGATIVE:
+                return this.mDialog.getButton(DialogInterface.BUTTON_NEGATIVE);
+            case NEUTRAL:
+                return this.mDialog.getButton(DialogInterface.BUTTON_NEUTRAL);
+            default:
+                return null;
+        }
+    }
+
+    public View getCustomView() {
+        return this.mCustomView;
+    }
+
+    public View findViewById(int id) {
+        if (this.mCustomView != null) {
+            return this.mCustomView.findViewById(id);
+        }
+        return this.mDialog != null ? this.mDialog.findViewById(id) : null;
     }
 
     public void dismiss() {
@@ -63,6 +92,7 @@ public class MaterialDialog {
         private SingleButtonCallback mOnNegative;
         private SingleButtonCallback mOnNeutral;
         private View mCustomView;
+        private boolean mWrapCustomView;
         private CharSequence[] mItems;
         private ListCallback mListCallback;
 
@@ -142,7 +172,8 @@ public class MaterialDialog {
         }
 
         public Builder customView(View view, boolean wrapInScrollView) {
-            this.mCustomView = wrapInScrollView ? wrapInScroll(view) : view;
+            this.mCustomView = view;
+            this.mWrapCustomView = wrapInScrollView;
             return this;
         }
 
@@ -204,7 +235,8 @@ public class MaterialDialog {
                         });
             }
             if (this.mCustomView != null) {
-                this.mBuilder.setView(this.mCustomView);
+                this.mBuilder.setView(this.mWrapCustomView ? wrapInScroll(this.mCustomView) : this.mCustomView);
+                dialog.mCustomView = this.mCustomView;
             }
             if (this.mItems != null) {
                 this.mBuilder.setItems(this.mItems, new DialogInterface.OnClickListener() {
