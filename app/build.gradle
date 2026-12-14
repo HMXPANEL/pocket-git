@@ -24,8 +24,7 @@ android {
 	}
 
 	lintOptions {
-		// Remove that when code getting stronger enough
-		abortOnError false
+		abortOnError true
 	}
 
 	packagingOptions {
