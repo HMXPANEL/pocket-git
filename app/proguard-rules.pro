@@ -39,4 +39,5 @@
 -dontwarn org.slf4j.**
 -dontwarn org.apache.commons.**
 -dontwarn com.jcraft.jsch.jce.**
+-dontwarn org.ietf.jgss.**
 -dontwarn org.eclipse.jgit.**
