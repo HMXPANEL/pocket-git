@@ -7,7 +7,7 @@ import android.view.View;
 import android.view.Window;
 import android.widget.ScrollView;
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.MaterialAlertDialogBuilder;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.util.List;
 
 /**
