@@ -281,6 +281,7 @@ public class ProjectActivity extends UpdatableActivity {
     }
 
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == 1 && resultCode == 1) {
             ((EditText) findViewById(R.id.edit_local_path)).setText(data.getStringExtra("selected_folder"));
             calculateErrors();

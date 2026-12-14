@@ -156,6 +156,7 @@ public class PreferencesFragment extends PreferenceFragmentCompat implements Sha
     }
 
     public void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
         if (resultCode == 1) {
         	if (requestCode == 1) {
         		PreferenceManager.getDefaultSharedPreferences(getActivity()).edit().putString("pref_default_directory", data.getStringExtra("selected_folder")).commit();
