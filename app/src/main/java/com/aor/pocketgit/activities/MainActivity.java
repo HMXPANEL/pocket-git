@@ -320,6 +320,7 @@ public class MainActivity extends UpdatableActivity implements ActivityCompat.On
     }
 
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == 2) {
             return;
         }
