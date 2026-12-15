@@ -23,8 +23,8 @@ public class FlowLayout extends ViewGroup {
     public FlowLayout(Context context, AttributeSet attrs) {
         super(context, attrs);
         TypedArray styledAttributes = context.obtainStyledAttributes(attrs, R.styleable.FlowLayout);
-        this.horizontalSpacing = styledAttributes.getDimensionPixelSize(0, 5);
-        this.verticalSpacing = styledAttributes.getDimensionPixelSize(1, 5);
+        this.horizontalSpacing = styledAttributes.getDimensionPixelSize(R.styleable.FlowLayout_horizontalSpacing, DEFAULT_HORIZONTAL_SPACING);
+        this.verticalSpacing = styledAttributes.getDimensionPixelSize(R.styleable.FlowLayout_verticalSpacing, DEFAULT_VERTICAL_SPACING);
         styledAttributes.recycle();
     }
 
