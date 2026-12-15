@@ -145,7 +145,7 @@ public class FloatingActionButton extends View {
             button.setDrawable(this.drawable);
             this.params.gravity = this.gravity;
 			button.setPadding((int) (this.scale * 2), (int) (this.scale * 2), (int) (this.scale * 2), (int) (this.scale * 2));
-            ((ViewGroup) this.activity.findViewById(16908290)).addView(button, this.params);
+            ((ViewGroup) this.activity.findViewById(android.R.id.content)).addView(button, this.params);
             return button;
         }
     }

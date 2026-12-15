@@ -37,7 +37,7 @@ public class RemoteAdapter extends ArrayAdapter<RemoteConfig> {
             convertView = LayoutInflater.from(getContext()).inflate(17367049, parent, false);
             FontUtils.setRobotoFont(getContext(), convertView);
         }
-        ((TextView) convertView.findViewById(16908308)).setText(getItem(position).getName());
+        ((TextView) convertView.findViewById(android.R.id.text1)).setText(getItem(position).getName());
         return convertView;
     }
 
