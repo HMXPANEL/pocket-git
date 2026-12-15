@@ -48,28 +48,28 @@ public class PlotLaneView extends ImageView {
 
     protected void onDraw(Canvas canvas) {
         Resources r = getResources();
-        float radius = TypedValue.applyDimension(1, (float) RADIUS, r.getDisplayMetrics());
+        float radius = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, (float) RADIUS, r.getDisplayMetrics());
         PAINT.setStrokeWidth(radius);
-        float cx = TypedValue.applyDimension(1, (float) ((this.mLane + 1) * RADIUS * 2), r.getDisplayMetrics());
+        float cx = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, (float) ((this.mLane + 1) * RADIUS * 2), r.getDisplayMetrics());
         float cy = (float) (getHeight() / 2);
         for (Integer childLane : this.mChildren) {
             if (this.mPassing.contains(childLane)) {
                 childLane = Integer.valueOf(this.mLane);
             }
             PAINT.setColor(COLORS[childLane.intValue() % 5]);
-            canvas.drawLine(cx, cy, TypedValue.applyDimension(1, (float) ((childLane.intValue() + 1) * RADIUS * 2), r.getDisplayMetrics()), 0.0f, PAINT);
+            canvas.drawLine(cx, cy, TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, (float) ((childLane.intValue() + 1) * RADIUS * 2), r.getDisplayMetrics()), 0.0f, PAINT);
         }
         for (Integer parentLane : this.mParent) {
             if (this.mPassing.contains(parentLane)) {
                 parentLane = Integer.valueOf(this.mLane);
             }
             PAINT.setColor(COLORS[parentLane.intValue() % 5]);
-            canvas.drawLine(cx, cy, TypedValue.applyDimension(1, (float) ((parentLane.intValue() + 1) * RADIUS * 2), r.getDisplayMetrics()), (float) getHeight(), PAINT);
+            canvas.drawLine(cx, cy, TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, (float) ((parentLane.intValue() + 1) * RADIUS * 2), r.getDisplayMetrics()), (float) getHeight(), PAINT);
         }
         if (this.mPassing != null) {
             for (Integer childLane2 : this.mPassing) {
                 PAINT.setColor(COLORS[childLane2.intValue() % 5]);
-                float chx = TypedValue.applyDimension(1, (float) ((childLane2.intValue() + 1) * RADIUS * 2), r.getDisplayMetrics());
+                float chx = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, (float) ((childLane2.intValue() + 1) * RADIUS * 2), r.getDisplayMetrics());
                 canvas.drawLine(chx, 0.0f, chx, (float) getHeight(), PAINT);
             }
         }

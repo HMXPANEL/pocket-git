@@ -43,7 +43,7 @@ public class CommitAdapter extends BaseAdapter {
         while (it.hasNext()) {
             maxLanes = Math.max(maxLanes, ((PlotCommit) it.next()).getLane().getPosition());
         }
-        this.mWidth = TypedValue.applyDimension(1, (float) (((maxLanes + 1) * PlotLaneView.RADIUS * 2) + 4), this.mContext.getResources().getDisplayMetrics());
+        this.mWidth = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, (float) (((maxLanes + 1) * PlotLaneView.RADIUS * 2) + 4), this.mContext.getResources().getDisplayMetrics());
     }
 
     public View getView(int position, View convertView, ViewGroup parent) {
