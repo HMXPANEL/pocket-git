@@ -62,7 +62,7 @@ public class ProjectActivity extends UpdatableActivity {
             }
         });
         Spinner spinnerAuthentication = (Spinner) findViewById(R.id.spinner_authentication);
-        spinnerAuthentication.setAdapter(ArrayAdapter.createFromResource(this, R.array.values_authentication, 17367049));
+        spinnerAuthentication.setAdapter(ArrayAdapter.createFromResource(this, R.array.values_authentication, R.layout.item_simple));
         spinnerAuthentication.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             public void onItemSelected(AdapterView<?> adapterView, View arg1, int arg2, long arg3) {
                 ProjectActivity.this.updateAuthentication();

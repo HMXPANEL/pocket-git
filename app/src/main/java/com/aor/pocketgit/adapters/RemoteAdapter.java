@@ -34,7 +34,7 @@ public class RemoteAdapter extends ArrayAdapter<RemoteConfig> {
 
     public View getDropDownView(int position, View convertView, ViewGroup parent) {
         if (convertView == null) {
-            convertView = LayoutInflater.from(getContext()).inflate(17367049, parent, false);
+            convertView = LayoutInflater.from(getContext()).inflate(R.layout.item_simple, parent, false);
             FontUtils.setRobotoFont(getContext(), convertView);
         }
         ((TextView) convertView.findViewById(android.R.id.text1)).setText(getItem(position).getName());
