@@ -149,7 +149,7 @@ public class FilesActivity extends UpdatableActivity {
                         intent.setDataAndType(uri, FilesActivity.getMimeType(uri.toString()));
                         FilesActivity.this.startActivity(intent);
                     } catch (Exception e) {
-                        Toast.makeText(FilesActivity.this, "Failed to open file", 0).show();
+                        Toast.makeText(FilesActivity.this, "Failed to open file", Toast.LENGTH_SHORT).show();
                         Log.e("PocketGit", "Failed to open file", e);
                     }
                 }
@@ -468,11 +468,11 @@ public class FilesActivity extends UpdatableActivity {
                     }
                     FilesActivity.this.initializeBranches();
                     repo.close();
-                    Toast.makeText(FilesActivity.this, "Branch created", 0).show();
+                    Toast.makeText(FilesActivity.this, "Branch created", Toast.LENGTH_SHORT).show();
                 } catch (RefAlreadyExistsException e) {
-                    Toast.makeText(FilesActivity.this, "Branch alredy exists", 0).show();
+                    Toast.makeText(FilesActivity.this, "Branch alredy exists", Toast.LENGTH_SHORT).show();
                 } catch (IOException | GitAPIException e2) {
-                    Toast.makeText(FilesActivity.this, "Failed to create branch", 0).show();
+                    Toast.makeText(FilesActivity.this, "Failed to create branch", Toast.LENGTH_SHORT).show();
                     Log.e("Pocket Git", "", e2);
                 }
             }
@@ -505,24 +505,24 @@ public class FilesActivity extends UpdatableActivity {
 
             public void remoteCheckedOut(String name) {
                 this.mDialog.dismiss();
-                Toast.makeText(FilesActivity.this, "Checked out " + name, 0).show();
+                Toast.makeText(FilesActivity.this, "Checked out " + name, Toast.LENGTH_SHORT).show();
                 FilesActivity.this.refreshFiles(false);
                 FilesActivity.this.initializeBranches();
             }
 
             public void refAlreadyExists() {
                 this.mDialog.dismiss();
-                Toast.makeText(FilesActivity.this, "Failed to create branch: ref already exists", 0).show();
+                Toast.makeText(FilesActivity.this, "Failed to create branch: ref already exists", Toast.LENGTH_SHORT).show();
             }
 
             public void conflictDetected() {
                 this.mDialog.dismiss();
-                Toast.makeText(FilesActivity.this, "Failed to checkout: conflict detected", 0).show();
+                Toast.makeText(FilesActivity.this, "Failed to checkout: conflict detected", Toast.LENGTH_SHORT).show();
             }
 
             public void checkoutFailed(Exception e) {
                 this.mDialog.dismiss();
-                Toast.makeText(FilesActivity.this, "Failed to checkout branch", 0).show();
+                Toast.makeText(FilesActivity.this, "Failed to checkout branch", Toast.LENGTH_SHORT).show();
                 Log.e("PocketGit", "", e);
             }
         });
@@ -540,24 +540,24 @@ public class FilesActivity extends UpdatableActivity {
                 final MaterialDialog dialog = showCheckoutInProgressDialog();
                 new CheckoutLocalTask().setListener(new CheckoutLocalTask.CheckoutTaskListener() {
                     public void checkedOut(String name) {
-                        Toast.makeText(FilesActivity.this, "Checked out " + name, 0).show();
+                        Toast.makeText(FilesActivity.this, "Checked out " + name, Toast.LENGTH_SHORT).show();
                         FilesActivity.this.refreshFiles(false);
                         FilesActivity.this.initializeBranches();
                         dialog.dismiss();
                     }
 
                     public void conflict(String name) {
-                        Toast.makeText(FilesActivity.this, "Failed to checkout: conflict detected", 0).show();
+                        Toast.makeText(FilesActivity.this, "Failed to checkout: conflict detected", Toast.LENGTH_SHORT).show();
                         dialog.dismiss();
                     }
 
                     public void error(String name) {
-                        Toast.makeText(FilesActivity.this, "Failed to checkout", 0).show();
+                        Toast.makeText(FilesActivity.this, "Failed to checkout", Toast.LENGTH_SHORT).show();
                         dialog.dismiss();
                     }
                 }).execute(new Object[] { repository, name });
             } catch (Exception e) {
-                Toast.makeText(this, "Failed to checkout", 0).show();
+                Toast.makeText(this, "Failed to checkout", Toast.LENGTH_SHORT).show();
             }
         }
     }
@@ -911,7 +911,7 @@ public class FilesActivity extends UpdatableActivity {
                     }
                     tag.call();
                 } catch (IOException | GitAPIException e) {
-                    Toast.makeText(FilesActivity.this, "Failed to tag: " + e.getMessage(), 0).show();
+                    Toast.makeText(FilesActivity.this, "Failed to tag: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                     Log.e("Pocket Git", "", e);
                 }
             }
@@ -926,7 +926,7 @@ public class FilesActivity extends UpdatableActivity {
             Collection<RevCommit> collection = new Git(repository).stashList().call();
             repository.close();
             if (collection.size() == 0) {
-                Toast.makeText(this, "No stashes found", 0).show();
+                Toast.makeText(this, "No stashes found", Toast.LENGTH_SHORT).show();
                 return;
             }
             List<RevCommit> revCommits = new ArrayList<>();
@@ -962,7 +962,7 @@ public class FilesActivity extends UpdatableActivity {
             });
             FontUtils.setRobotoFont(this, dialog.getWindow().getDecorView());
         } catch (Exception e) {
-            Toast.makeText(this, "Failed to get stash list", 0).show();
+            Toast.makeText(this, "Failed to get stash list", Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -975,11 +975,11 @@ public class FilesActivity extends UpdatableActivity {
             repository.close();
             list.addAll(collection);
             if (list.size() <= stashRef) {
-                Toast.makeText(this, "No stash to apply", 0).show();
+                Toast.makeText(this, "No stash to apply", Toast.LENGTH_SHORT).show();
                 return;
             }
         } catch (Exception e) {
-            Toast.makeText(this, "Failed to get stash list", 0).show();
+            Toast.makeText(this, "Failed to get stash list", Toast.LENGTH_SHORT).show();
         }
         final View dialogDeleteStash = LayoutInflater.from(this).inflate(R.layout.dialog_delete_stash, (ViewGroup) null);
         ((TextView) dialogDeleteStash.findViewById(R.id.text_message)).setText(list.get(stashRef).getShortMessage());
@@ -1003,7 +1003,7 @@ public class FilesActivity extends UpdatableActivity {
                     FilesActivity.this.refreshFiles(false);
                 } catch (Exception e) {
                     Log.e("Pocket Git", "", e);
-                    Toast.makeText(FilesActivity.this, "Failed to apply stash", 0).show();
+                    Toast.makeText(FilesActivity.this, "Failed to apply stash", Toast.LENGTH_SHORT).show();
                 }
             }
         }).show().getWindow().getDecorView());
@@ -1018,11 +1018,11 @@ public class FilesActivity extends UpdatableActivity {
             repository.close();
             list.addAll(collection);
             if (list.size() < stashRef) {
-                Toast.makeText(this, "No stash to delete", 0).show();
+                Toast.makeText(this, "No stash to delete", Toast.LENGTH_SHORT).show();
                 return;
             }
         } catch (Exception e) {
-            Toast.makeText(this, "Failed to get stash list", 0).show();
+            Toast.makeText(this, "Failed to get stash list", Toast.LENGTH_SHORT).show();
         }
         try {
             Repository repository2 = getRepository(this.mProject);
@@ -1031,7 +1031,7 @@ public class FilesActivity extends UpdatableActivity {
             refreshFiles(false);
         } catch (Exception e2) {
             Log.e("Pocket Git", "", e2);
-            Toast.makeText(this, "Failed to delete stash", 0).show();
+            Toast.makeText(this, "Failed to delete stash", Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -1054,12 +1054,12 @@ public class FilesActivity extends UpdatableActivity {
                         stashCommand.setWorkingDirectoryMessage(message);
                     }
                     if (stashCommand.call() == null) {
-                        Toast.makeText(FilesActivity.this, "Nothing to stash", 0).show();
+                        Toast.makeText(FilesActivity.this, "Nothing to stash", Toast.LENGTH_SHORT).show();
                     }
                     repository.close();
                     FilesActivity.this.refreshFiles(false);
                 } catch (Exception e) {
-                    Toast.makeText(FilesActivity.this, "Failed to stash", 0).show();
+                    Toast.makeText(FilesActivity.this, "Failed to stash", Toast.LENGTH_SHORT).show();
                 }
             }
         }).show().getWindow().getDecorView());
@@ -1123,7 +1123,7 @@ public class FilesActivity extends UpdatableActivity {
             final Spinner spinnerRemotes = (Spinner) viewRemotes.findViewById(R.id.spinner_remotes);
             spinnerRemotes.setAdapter(new RemoteAdapter(this, remotes));
             if (spinnerRemotes.getCount() == 0) {
-                Toast.makeText(this, "No remotes configured", 0).show();
+                Toast.makeText(this, "No remotes configured", Toast.LENGTH_SHORT).show();
             } else if (spinnerRemotes.getCount() == 1) {
                 executePull(remotes.get(0).getName());
             } else {
@@ -1149,10 +1149,10 @@ public class FilesActivity extends UpdatableActivity {
                 }).show().getWindow().getDecorView());
             }
         } catch (URISyntaxException e) {
-            Toast.makeText(this, "Failed to read git config", 0).show();
+            Toast.makeText(this, "Failed to read git config", Toast.LENGTH_SHORT).show();
             Log.e("Pocket Git", "", e);
         } catch (IOException e2) {
-            Toast.makeText(this, "Failed to get repository information", 0).show();
+            Toast.makeText(this, "Failed to get repository information", Toast.LENGTH_SHORT).show();
             Log.e("Pocket Git", "", e2);
         }
     }
@@ -1160,7 +1160,7 @@ public class FilesActivity extends UpdatableActivity {
     private void executePull(final String remote) {
         CredentialStorage.checkCredentials(this, this.mProject, new CredentialStorage.CredentialListener() {
             public void credentialsSet() {
-                Toast.makeText(FilesActivity.this, "Pulling from " + remote, 1).show();
+                Toast.makeText(FilesActivity.this, "Pulling from " + remote, Toast.LENGTH_LONG).show();
                 Intent intentPull = new Intent(FilesActivity.this, GitPull.class);
                 intentPull.putExtra("id", Integer.toString(FilesActivity.this.mProject.getId()));
                 intentPull.putExtra("remote", remote);
@@ -1168,7 +1168,7 @@ public class FilesActivity extends UpdatableActivity {
             }
 
             public void invalidPrivateKey() {
-                Toast.makeText(FilesActivity.this, "Invalid Private Key", 1).show();
+                Toast.makeText(FilesActivity.this, "Invalid Private Key", Toast.LENGTH_LONG).show();
             }
         });
     }
@@ -1183,7 +1183,7 @@ public class FilesActivity extends UpdatableActivity {
             final Spinner spinnerRemotes = (Spinner) viewRemotes.findViewById(R.id.spinner_remotes);
             spinnerRemotes.setAdapter(new RemoteAdapter(this, remotes));
             if (spinnerRemotes.getCount() == 0) {
-                Toast.makeText(this, "No remotes configured", 0).show();
+                Toast.makeText(this, "No remotes configured", Toast.LENGTH_SHORT).show();
             } else if (spinnerRemotes.getCount() == 1) {
                 executeFetch(remotes.get(0).getName());
             } else {
@@ -1209,10 +1209,10 @@ public class FilesActivity extends UpdatableActivity {
                 }).show().getWindow().getDecorView());
             }
         } catch (URISyntaxException e) {
-            Toast.makeText(this, "Failed to read git config", 0).show();
+            Toast.makeText(this, "Failed to read git config", Toast.LENGTH_SHORT).show();
             Log.e("Pocket Git", "", e);
         } catch (IOException e2) {
-            Toast.makeText(this, "Failed to get repository information", 0).show();
+            Toast.makeText(this, "Failed to get repository information", Toast.LENGTH_SHORT).show();
             Log.e("Pocket Git", "", e2);
         }
     }
@@ -1220,7 +1220,7 @@ public class FilesActivity extends UpdatableActivity {
     private void executeFetch(final String remote) {
         CredentialStorage.checkCredentials(this, this.mProject, new CredentialStorage.CredentialListener() {
             public void credentialsSet() {
-                Toast.makeText(FilesActivity.this, "Fetching from " + remote, 1).show();
+                Toast.makeText(FilesActivity.this, "Fetching from " + remote, Toast.LENGTH_LONG).show();
                 Intent intentFetch = new Intent(FilesActivity.this, GitFetch.class);
                 intentFetch.putExtra("id", Integer.toString(FilesActivity.this.mProject.getId()));
                 intentFetch.putExtra("remote", remote);
@@ -1228,7 +1228,7 @@ public class FilesActivity extends UpdatableActivity {
             }
 
             public void invalidPrivateKey() {
-                Toast.makeText(FilesActivity.this, "Invalid Private Key", 1).show();
+                Toast.makeText(FilesActivity.this, "Invalid Private Key", Toast.LENGTH_LONG).show();
             }
         });
     }
@@ -1244,7 +1244,7 @@ public class FilesActivity extends UpdatableActivity {
             final Spinner spinnerRemotes = (Spinner) viewRemotes.findViewById(R.id.spinner_remotes);
             spinnerRemotes.setAdapter(new RemoteAdapter(this, remotes));
             if (spinnerRemotes.getCount() == 0) {
-                Toast.makeText(this, "No remotes configured", 0).show();
+                Toast.makeText(this, "No remotes configured", Toast.LENGTH_SHORT).show();
             } else if (spinnerRemotes.getCount() == 1) {
                 executePush(remotes.get(0).getName());
             } else {
@@ -1269,10 +1269,10 @@ public class FilesActivity extends UpdatableActivity {
                 }).customView(viewRemotes, false).show().getWindow().getDecorView());
             }
         } catch (URISyntaxException e) {
-            Toast.makeText(this, "Failed to read git config", 0).show();
+            Toast.makeText(this, "Failed to read git config", Toast.LENGTH_SHORT).show();
             Log.e("Pocket Git", "", e);
         } catch (IOException e2) {
-            Toast.makeText(this, "Failed to get repository information", 0).show();
+            Toast.makeText(this, "Failed to get repository information", Toast.LENGTH_SHORT).show();
             Log.e("Pocket Git", "", e2);
         }
     }
@@ -1280,7 +1280,7 @@ public class FilesActivity extends UpdatableActivity {
     private void executePush(final String remote) {
         CredentialStorage.checkCredentials(this, this.mProject, new CredentialStorage.CredentialListener() {
             public void credentialsSet() {
-                Toast.makeText(FilesActivity.this, "Pushing to " + remote, 1).show();
+                Toast.makeText(FilesActivity.this, "Pushing to " + remote, Toast.LENGTH_LONG).show();
                 Intent intentPush = new Intent(FilesActivity.this, GitPush.class);
                 intentPush.putExtra("id", Integer.toString(FilesActivity.this.mProject.getId()));
                 intentPush.putExtra("remote", remote);
@@ -1289,7 +1289,7 @@ public class FilesActivity extends UpdatableActivity {
             }
 
             public void invalidPrivateKey() {
-                Toast.makeText(FilesActivity.this, "Invalid Private Key", 1).show();
+                Toast.makeText(FilesActivity.this, "Invalid Private Key", Toast.LENGTH_LONG).show();
             }
         });
     }
@@ -1305,7 +1305,7 @@ public class FilesActivity extends UpdatableActivity {
             final Spinner spinnerRemotes = (Spinner) viewRemotes.findViewById(R.id.spinner_remotes);
             spinnerRemotes.setAdapter(new RemoteAdapter(this, remotes));
             if (spinnerRemotes.getCount() == 0) {
-                Toast.makeText(this, "No remotes configured", 0).show();
+                Toast.makeText(this, "No remotes configured", Toast.LENGTH_SHORT).show();
             } else if (spinnerRemotes.getCount() == 1) {
                 executePushTags(remotes.get(0).getName());
             } else {
@@ -1330,10 +1330,10 @@ public class FilesActivity extends UpdatableActivity {
                 }).customView(viewRemotes, false).show().getWindow().getDecorView());
             }
         } catch (URISyntaxException e) {
-            Toast.makeText(this, "Failed to read git config", 0).show();
+            Toast.makeText(this, "Failed to read git config", Toast.LENGTH_SHORT).show();
             Log.e("Pocket Git", "", e);
         } catch (IOException e2) {
-            Toast.makeText(this, "Failed to get repository information", 0).show();
+            Toast.makeText(this, "Failed to get repository information", Toast.LENGTH_SHORT).show();
             Log.e("Pocket Git", "", e2);
         }
     }
@@ -1341,7 +1341,7 @@ public class FilesActivity extends UpdatableActivity {
     private void executePushTags(final String remote) {
         CredentialStorage.checkCredentials(this, this.mProject, new CredentialStorage.CredentialListener() {
             public void credentialsSet() {
-                Toast.makeText(FilesActivity.this, "Pushing tags to " + remote, 1).show();
+                Toast.makeText(FilesActivity.this, "Pushing tags to " + remote, Toast.LENGTH_LONG).show();
                 Intent intentPush = new Intent(FilesActivity.this, GitPush.class);
                 intentPush.putExtra("id", Integer.toString(FilesActivity.this.mProject.getId()));
                 intentPush.putExtra("remote", remote);
@@ -1350,7 +1350,7 @@ public class FilesActivity extends UpdatableActivity {
             }
 
             public void invalidPrivateKey() {
-                Toast.makeText(FilesActivity.this, "Invalid Private Key", 1).show();
+                Toast.makeText(FilesActivity.this, "Invalid Private Key", Toast.LENGTH_LONG).show();
             }
         });
     }
@@ -1388,12 +1388,12 @@ public class FilesActivity extends UpdatableActivity {
             public void onClick(MaterialDialog dialog, DialogAction which) {
                 try {
                     if (new File(FilesActivity.this.mCurrentFolder, ((EditText) dialogFileName.findViewById(R.id.text_input)).getText().toString().trim()).createNewFile()) {
-                        Toast.makeText(FilesActivity.this, "File created", 0).show();
+                        Toast.makeText(FilesActivity.this, "File created", Toast.LENGTH_SHORT).show();
                     } else {
-                        Toast.makeText(FilesActivity.this, "Failed to create file", 0).show();
+                        Toast.makeText(FilesActivity.this, "Failed to create file", Toast.LENGTH_SHORT).show();
                     }
                 } catch (IOException e) {
-                    Toast.makeText(FilesActivity.this, "Failed to create file", 0).show();
+                    Toast.makeText(FilesActivity.this, "Failed to create file", Toast.LENGTH_SHORT).show();
                 }
                 FilesActivity.this.refreshFiles(false);
             }
@@ -1414,10 +1414,10 @@ public class FilesActivity extends UpdatableActivity {
             public void onClick(MaterialDialog dialog, DialogAction which) {
                 EditText input = (EditText) dialogFolderName.findViewById(R.id.text_input);
                 if (new File(FilesActivity.this.mCurrentFolder, input.getText().toString().trim()).mkdir()) {
-                    Toast.makeText(FilesActivity.this, "Folder created", 0).show();
+                    Toast.makeText(FilesActivity.this, "Folder created", Toast.LENGTH_SHORT).show();
                     File unused = FilesActivity.this.mCurrentFolder = new File(FilesActivity.this.mCurrentFolder, input.getText().toString());
                 } else {
-                    Toast.makeText(FilesActivity.this, "Failed to create folder", 0).show();
+                    Toast.makeText(FilesActivity.this, "Failed to create folder", Toast.LENGTH_SHORT).show();
                 }
                 FilesActivity.this.refreshFiles(false);
             }
@@ -1441,7 +1441,7 @@ public class FilesActivity extends UpdatableActivity {
             }
             repository.close();
             if (selectableBranches.size() == 0) {
-                Toast.makeText(this, "No other branches to delete!", 0).show();
+                Toast.makeText(this, "No other branches to delete!", Toast.LENGTH_SHORT).show();
                 return;
             }
             // final ArrayAdapter<Ref> adapter = new BranchArrayAdapter(this, selectableBranches);
@@ -1494,10 +1494,10 @@ public class FilesActivity extends UpdatableActivity {
                     delete.setForce(true);
                     delete.call();
                     repository.close();
-                    Toast.makeText(FilesActivity.this, type + " deleted!", 0).show();
+                    Toast.makeText(FilesActivity.this, type + " deleted!", Toast.LENGTH_SHORT).show();
                     FilesActivity.this.initializeBranches();
                 } catch (Exception e) {
-                    Toast.makeText(FilesActivity.this, "Failed to delete: " + e.getMessage(), 0).show();
+                    Toast.makeText(FilesActivity.this, "Failed to delete: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                     Log.e("Pocket Git", "", e);
                 }
             }
@@ -1521,7 +1521,7 @@ public class FilesActivity extends UpdatableActivity {
                 }
 
                 public void mergeFailed(Exception e) {
-                    Toast.makeText(FilesActivity.this, "Failed to merge: " + e.getMessage(), 0).show();
+                    Toast.makeText(FilesActivity.this, "Failed to merge: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                 }
             });
         } catch (Exception e) {
@@ -1581,7 +1581,7 @@ public class FilesActivity extends UpdatableActivity {
                     repo.close();
                     FilesActivity.this.refreshFiles(false);
                 } catch (IOException | GitAPIException e) {
-                    Toast.makeText(FilesActivity.this, "Failed to commit: " + e.getMessage(), 0).show();
+                    Toast.makeText(FilesActivity.this, "Failed to commit: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                     Log.e("Pocket Git", "", e);
                 }
             }

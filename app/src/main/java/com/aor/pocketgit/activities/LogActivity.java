@@ -94,7 +94,7 @@ public class LogActivity extends UpdatableActivity {
             return plotCommitList;
         } catch (IOException e) {
             Log.e("Pocket Git", "", e);
-            Toast.makeText(this, "Failed to generate log", 0).show();
+            Toast.makeText(this, "Failed to generate log", Toast.LENGTH_SHORT).show();
             return null;
         }
     }

@@ -90,7 +90,7 @@ public class CredentialStorage {
         if (project.getAuthentication() == 2) {
             final File privateKey = new File(project.getPrivateKey());
             if (!privateKey.exists()) {
-                Toast.makeText(context, "Can't find private key", 0).show();
+                Toast.makeText(context, "Can't find private key", Toast.LENGTH_SHORT).show();
                 return;
             }
             try {

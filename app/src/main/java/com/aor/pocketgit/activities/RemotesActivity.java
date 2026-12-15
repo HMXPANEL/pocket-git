@@ -85,7 +85,7 @@ public class RemotesActivity extends UpdatableActivity implements AdapterView.On
                             RemotesActivity.this.refreshRemotes();
                             dialog.dismiss();
                         } catch (Exception e) {
-                            Toast.makeText(RemotesActivity.this, "Failed to create remote", 0).show();
+                            Toast.makeText(RemotesActivity.this, "Failed to create remote", Toast.LENGTH_SHORT).show();
                             Log.e("Pocket Git", "", e);
                         }
                     }
@@ -100,7 +100,7 @@ public class RemotesActivity extends UpdatableActivity implements AdapterView.On
             this.mListRemotes.setOnItemClickListener(this);
         } catch (Exception e) {
             Log.e("Pocket Git", "", e);
-            Toast.makeText(this, "Failed to read git config", 0).show();
+            Toast.makeText(this, "Failed to read git config", Toast.LENGTH_SHORT).show();
             finish();
         }
     }
@@ -144,7 +144,7 @@ public class RemotesActivity extends UpdatableActivity implements AdapterView.On
                 mode.finish();
                 refreshRemotes();
             } catch (Exception e) {
-                Toast.makeText(this, "Failed to delete remote", 0).show();
+                Toast.makeText(this, "Failed to delete remote", Toast.LENGTH_SHORT).show();
             }
             return true;
         }

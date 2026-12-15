@@ -57,7 +57,7 @@ public class RemoteActivity extends UpdatableActivity implements AbsListView.Mul
             getSupportActionBar().setSubtitle((CharSequence) this.mRemoteConfig.getName());
         } catch (IOException | URISyntaxException e) {
             Log.e("Pocket Git", "", e);
-            Toast.makeText(this, "Failed to read git config", 0).show();
+            Toast.makeText(this, "Failed to read git config", Toast.LENGTH_SHORT).show();
             finish();
         }
         this.mListRefSpecs = (ListView) findViewById(R.id.list_refspec);
@@ -91,7 +91,7 @@ public class RemoteActivity extends UpdatableActivity implements AbsListView.Mul
                 this.mConfig.save();
                 finish();
             } catch (Exception e) {
-                Toast.makeText(this, "Failed to save git config", 0).show();
+                Toast.makeText(this, "Failed to save git config", Toast.LENGTH_SHORT).show();
             }
         }
         return super.onOptionsItemSelected(item);
@@ -178,7 +178,7 @@ public class RemoteActivity extends UpdatableActivity implements AbsListView.Mul
                 mode.finish();
                 refreshRemote();
             } catch (Exception e) {
-                Toast.makeText(this, "Failed to delete refspec", 0).show();
+                Toast.makeText(this, "Failed to delete refspec", Toast.LENGTH_SHORT).show();
             }
             return true;
         }

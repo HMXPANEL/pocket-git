@@ -305,7 +305,7 @@ public class ProjectActivity extends UpdatableActivity {
             calculateErrors();
             String error = getErrorMessage();
             if (error != null) {
-                Toast.makeText(this, error, 0).show();
+                Toast.makeText(this, error, Toast.LENGTH_SHORT).show();
             } else {
                 createResult();
                 finish();

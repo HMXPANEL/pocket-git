@@ -80,10 +80,10 @@ public class BlameActivity extends UpdatableActivity {
             return blameList;
         } catch (IOException e) {
             Log.e("Pocket Git", "", e);
-            Toast.makeText(this, "Failed to read file", 0).show();
+            Toast.makeText(this, "Failed to read file", Toast.LENGTH_SHORT).show();
         } catch (Exception e2) {
             Log.e("Pocket Git", "", e2);
-            Toast.makeText(this, "Failed to read blame information", 0).show();
+            Toast.makeText(this, "Failed to read blame information", Toast.LENGTH_SHORT).show();
         }
         return null;
     }

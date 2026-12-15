@@ -35,7 +35,7 @@ public class TagListDialog {
         try {
             List<GitUtils.Tag> tags = new GitUtils().getTags(repository);
             if (tags.size() == 0) {
-                Toast.makeText(this.mContext, "No tags found", 0).show();
+                Toast.makeText(this.mContext, "No tags found", Toast.LENGTH_SHORT).show();
             } else {
                 final TagAdapter adapter = new TagAdapter(this.mContext, tags);
                 final ListView listTags = (ListView) dialogList.findViewById(R.id.list_tags);
@@ -69,7 +69,7 @@ public class TagListDialog {
                 FontUtils.setRobotoFont(this.mContext, dialog.getWindow().getDecorView());
             }
         } catch (Exception e) {
-            Toast.makeText(this.mContext, "Failed to get tag list", 0).show();
+            Toast.makeText(this.mContext, "Failed to get tag list", Toast.LENGTH_SHORT).show();
         }
         return this;
     }

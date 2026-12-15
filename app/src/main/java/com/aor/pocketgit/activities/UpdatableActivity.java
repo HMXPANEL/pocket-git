@@ -34,7 +34,7 @@ public abstract class UpdatableActivity extends AppCompatActivity {
     }
 
     protected void onUpdateData(Intent intent) {
-        Toast.makeText(this, intent.getStringExtra("key"), 0).show();
+        Toast.makeText(this, intent.getStringExtra("key"), Toast.LENGTH_SHORT).show();
     }
 
     protected void onResume() {

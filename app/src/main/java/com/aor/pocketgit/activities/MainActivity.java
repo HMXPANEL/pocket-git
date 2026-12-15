@@ -139,7 +139,7 @@ public class MainActivity extends UpdatableActivity implements ActivityCompat.On
     private void openProject(Project project) {
         if (project.getState().equals(Project.STATE_CLONING)) {
             if (GitClone.isCloning(project.getId())) {
-                Toast.makeText(this, "Project is cloning", 0).show();
+                Toast.makeText(this, "Project is cloning", Toast.LENGTH_SHORT).show();
             } else {
                 prepareCloneRepository(project);
             }
@@ -148,7 +148,7 @@ public class MainActivity extends UpdatableActivity implements ActivityCompat.On
             intent.putExtra("id", Integer.toString(project.getId()));
             startActivity(intent);
         } else if (project.getUrl().trim().equals("")) {
-            Toast.makeText(this, "Project does not have an URL", 0).show();
+            Toast.makeText(this, "Project does not have an URL", Toast.LENGTH_SHORT).show();
         } else {
             prepareCloneRepository(project);
         }
@@ -165,7 +165,7 @@ public class MainActivity extends UpdatableActivity implements ActivityCompat.On
             public void onClick(MaterialDialog dialog, DialogAction which) {
                 final File path = new File(project.getLocalPath());
                 if (path.exists() && !path.isDirectory()) {
-                    Toast.makeText(MainActivity.this, "Invalid local path", 0).show();
+                    Toast.makeText(MainActivity.this, "Invalid local path", Toast.LENGTH_SHORT).show();
                 } else if (!path.exists() || !path.isDirectory() || path.list() == null || path.list().length == 0) {
                     MainActivity.this.cloneRepository(project);
                 } else {
@@ -204,7 +204,7 @@ public class MainActivity extends UpdatableActivity implements ActivityCompat.On
             }
 
             public void invalidPrivateKey() {
-                Toast.makeText(MainActivity.this, "Invalid Private Key", 1).show();
+                Toast.makeText(MainActivity.this, "Invalid Private Key", Toast.LENGTH_LONG).show();
             }
         });
     }
