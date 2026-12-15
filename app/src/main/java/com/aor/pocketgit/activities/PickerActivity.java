@@ -83,7 +83,7 @@ public class PickerActivity extends UpdatableActivity {
                 }
             });
         } else {
-            buttonSelect.setVisibility(8);
+            buttonSelect.setVisibility(View.GONE);
         }
         ((LinearLayout) findViewById(R.id.parent_folder)).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
@@ -98,10 +98,10 @@ public class PickerActivity extends UpdatableActivity {
         listFolders.setAdapter(new FolderAdapter(this, getFolders(this.mCurrentFolder)));
         File parentFolder = this.mCurrentFolder.getParentFile();
         if (parentFolder == null) {
-            findViewById(R.id.parent_folder).setVisibility(8);
+            findViewById(R.id.parent_folder).setVisibility(View.GONE);
             return;
         }
-        findViewById(R.id.parent_folder).setVisibility(0);
+        findViewById(R.id.parent_folder).setVisibility(View.VISIBLE);
         ((TextView) findViewById(R.id.parent_name)).setText(parentFolder.getName().equals("") ? "/" : parentFolder.getName());
     }
 

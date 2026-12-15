@@ -94,7 +94,7 @@ public class CommitAdapter extends BaseAdapter {
         if (this.mGravatar) {
             Glide.with(this.mContext).load("https://www.gravatar.com/avatar/" + MD5Util.md5Hex(commit.getAuthorIdent().getEmailAddress()) + "?d=identicon").placeholder(R.drawable.img_default_photo).into((ImageView) convertView.findViewById(R.id.image_photo));
         } else {
-            convertView.findViewById(R.id.image_photo).setVisibility(8);
+            convertView.findViewById(R.id.image_photo).setVisibility(View.GONE);
         }
         return convertView;
 		

@@ -386,7 +386,7 @@ public class FilesActivity extends UpdatableActivity {
         TypedValue typedValue = new TypedValue();
         getTheme().resolveAttribute(android.R.attr.colorPrimary, typedValue, true);
         this.mCommitFAB = new FloatingActionButton.Builder(this).withColor(typedValue.data).withDrawable(ContextCompat.getDrawable(this, R.drawable.ic_action_commit)).withMargins(0, 0, 16, 16).create();
-        this.mCommitFAB.setVisibility(8);
+        this.mCommitFAB.setVisibility(View.GONE);
         this.mCommitFAB.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 FilesActivity.this.commit();
@@ -606,9 +606,9 @@ public class FilesActivity extends UpdatableActivity {
         }
         File parentFolder = this.mCurrentFolder.getParentFile();
         if (parentFolder == null || this.mCurrentFolder.equals(new File(this.mProject.getLocalPath()))) {
-            findViewById(R.id.parent_folder).setVisibility(8);
+            findViewById(R.id.parent_folder).setVisibility(View.GONE);
         } else {
-            findViewById(R.id.parent_folder).setVisibility(0);
+            findViewById(R.id.parent_folder).setVisibility(View.VISIBLE);
             ((TextView) findViewById(R.id.parent_name)).setText(parentFolder.getName().equals("") ? "/" : parentFolder.getName());
         }
         try {
@@ -629,7 +629,7 @@ public class FilesActivity extends UpdatableActivity {
 
     private void refreshStatus() {
         try {
-            findViewById(R.id.progress).setVisibility(0);
+            findViewById(R.id.progress).setVisibility(View.VISIBLE);
         } catch (Exception e) {
         }
         final boolean[] patternError = new boolean[] { false };
@@ -650,7 +650,7 @@ public class FilesActivity extends UpdatableActivity {
                 FilesActivity.this.runOnUiThread(new Runnable() {
                     public void run() {
                         try {
-                            FilesActivity.this.findViewById(R.id.progress).setVisibility(8);
+                            FilesActivity.this.findViewById(R.id.progress).setVisibility(View.GONE);
                         } catch (Exception e) {
                         }
                         if (result) {
@@ -1638,7 +1638,7 @@ public class FilesActivity extends UpdatableActivity {
                     if (this.mTask != null) {
                         this.mTask.cancel();
                     }
-                    FilesActivity.this.findViewById(R.id.progress).setVisibility(8);
+                    FilesActivity.this.findViewById(R.id.progress).setVisibility(View.GONE);
                     if (query.trim().equals("") && this.isShowingSearch) {
                         this.isShowingSearch = false;
                         ((GitFileAdapter) FilesActivity.this.mListFiles.getAdapter()).refill(new LinkedList<>());
@@ -1776,12 +1776,12 @@ public class FilesActivity extends UpdatableActivity {
                 if (this.mCommitFAB.getVisibility() == 8) {
                     this.mCommitFAB.setAnimation(AnimationUtils.loadAnimation(this, R.anim.abc_slide_in_bottom));
                 }
-                this.mCommitFAB.setVisibility(0);
+                this.mCommitFAB.setVisibility(View.VISIBLE);
             } else {
                 if (this.mCommitFAB.getVisibility() == 0) {
                     this.mCommitFAB.setAnimation(AnimationUtils.loadAnimation(this, R.anim.abc_slide_out_bottom));
                 }
-                this.mCommitFAB.setVisibility(8);
+                this.mCommitFAB.setVisibility(View.GONE);
             }
             if (!this.mStatus.getModified().isEmpty() || !this.mStatus.getAdded().isEmpty() || !this.mStatus.getChanged().isEmpty() || !this.mStatus.getRemoved().isEmpty()) {
                 menu.findItem(R.id.action_revert).setVisible(true);
@@ -1818,7 +1818,7 @@ public class FilesActivity extends UpdatableActivity {
         }
 
         public void execute(final String query) {
-            FilesActivity.this.findViewById(R.id.progress).setVisibility(0);
+            FilesActivity.this.findViewById(R.id.progress).setVisibility(View.VISIBLE);
             this.mThread = new Thread(new Runnable() {
                 public void run() {
                     final List<GitFile> result = SearchTask.this.doInBackground(query);
@@ -1884,7 +1884,7 @@ public class FilesActivity extends UpdatableActivity {
         }
 
         protected void onPostExecute(List<GitFile> result) {
-            FilesActivity.this.findViewById(R.id.progress).setVisibility(8);
+            FilesActivity.this.findViewById(R.id.progress).setVisibility(View.GONE);
             ((GitFileAdapter) FilesActivity.this.mListFiles.getAdapter()).refill(result);
         }
     }

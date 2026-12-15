@@ -41,9 +41,9 @@ public class BranchAdapter extends ArrayAdapter<Ref> {
         }
         ((TextView) convertView.findViewById(R.id.branch_name)).setText(name);
         if (ref.getName().equals(this.mCurrentBranch) || ref.getName().equals("HEAD")) {
-            convertView.findViewById(R.id.current_branch).setVisibility(0);
+            convertView.findViewById(R.id.current_branch).setVisibility(View.VISIBLE);
         } else {
-            convertView.findViewById(R.id.current_branch).setVisibility(4);
+            convertView.findViewById(R.id.current_branch).setVisibility(View.INVISIBLE);
         }
         return convertView;
     }

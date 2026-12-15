@@ -61,13 +61,13 @@ public class LogActivity extends UpdatableActivity {
                 }
             }
         });
-        findViewById(R.id.progress).setVisibility(0);
+        findViewById(R.id.progress).setVisibility(View.VISIBLE);
         new Thread(new Runnable() {
             public void run() {
                 final PlotCommitList<PlotLane> result = LogActivity.this.initializeList();
                 LogActivity.this.runOnUiThread(new Runnable() {
                     public void run() {
-                        LogActivity.this.findViewById(R.id.progress).setVisibility(8);
+                        LogActivity.this.findViewById(R.id.progress).setVisibility(View.GONE);
                         if (result == null) {
                             LogActivity.this.finish();
                         } else {

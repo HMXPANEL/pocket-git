@@ -3,6 +3,7 @@ package com.aor.pocketgit.activities;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.MenuItem;
+import android.view.View;
 import android.widget.ListView;
 import android.widget.Toast;
 import androidx.appcompat.widget.Toolbar;
@@ -37,13 +38,13 @@ public class BlameActivity extends UpdatableActivity {
         this.mProject = datasource.getProject(id);
         datasource.close();
         this.mPath = getIntent().getStringExtra(ConfigConstants.CONFIG_KEY_PATH);
-        findViewById(R.id.progress).setVisibility(0);
+        findViewById(R.id.progress).setVisibility(View.VISIBLE);
         new Thread(new Runnable() {
             public void run() {
                 final List<BlameLine> result = BlameActivity.this.update();
                 BlameActivity.this.runOnUiThread(new Runnable() {
                     public void run() {
-                        BlameActivity.this.findViewById(R.id.progress).setVisibility(8);
+                        BlameActivity.this.findViewById(R.id.progress).setVisibility(View.GONE);
                         if (result == null) {
                             BlameActivity.this.finish();
                         } else {

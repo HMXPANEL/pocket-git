@@ -237,8 +237,8 @@ public class ProjectActivity extends UpdatableActivity {
         }
         findViewById3.setVisibility(i3);
         if (editUrl.getText().toString().contains("@")) {
-            findViewById(R.id.label_username).setVisibility(8);
-            findViewById(R.id.edit_username).setVisibility(8);
+            findViewById(R.id.label_username).setVisibility(View.GONE);
+            findViewById(R.id.edit_username).setVisibility(View.GONE);
         }
         View findViewById4 = findViewById(R.id.label_private_key);
         if (selected == 2) {

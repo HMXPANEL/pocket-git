@@ -42,19 +42,19 @@ public class ProjectAdapter extends ArrayAdapter<Project> {
             } else {
                 icon.clearAnimation();
                 icon.setImageResource(R.drawable.ic_action_clone);
-                icon.setVisibility(0);
+                icon.setVisibility(View.VISIBLE);
             }
         } else if (project.getState().equals(Project.STATE_CLONED)) {
-            icon.setVisibility(8);
+            icon.setVisibility(View.GONE);
         } else if (project.getState().equals(Project.STATE_CLONING)) {
             if (GitClone.isCloning(project.getId())) {
                 icon.setImageResource(R.drawable.ic_cloning);
-                icon.setVisibility(0);
+                icon.setVisibility(View.VISIBLE);
                 icon.startAnimation(rotateAnimation);
             } else {
                 icon.clearAnimation();
                 icon.setImageResource(R.drawable.ic_failed);
-                icon.setVisibility(0);
+                icon.setVisibility(View.VISIBLE);
             }
         }
         return convertView;

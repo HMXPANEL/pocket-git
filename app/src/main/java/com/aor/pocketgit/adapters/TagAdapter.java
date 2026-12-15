@@ -38,9 +38,9 @@ public class TagAdapter extends ArrayAdapter<GitUtils.Tag> {
         TextView tagMessage = (TextView) convertView.findViewById(R.id.text_message);
         tagMessage.setText(tag.getMessage());
         if (tag.getMessage() == null || tag.getMessage().trim().equals("")) {
-            tagMessage.setVisibility(8);
+            tagMessage.setVisibility(View.GONE);
         } else {
-            tagMessage.setVisibility(0);
+            tagMessage.setVisibility(View.VISIBLE);
         }
         final AppCompatCheckBox checkTag = (AppCompatCheckBox) convertView.findViewById(R.id.check_tag);
         checkTag.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {

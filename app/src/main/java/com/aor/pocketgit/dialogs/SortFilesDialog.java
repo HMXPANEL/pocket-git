@@ -87,28 +87,28 @@ public class SortFilesDialog {
     private void updateDialog(MaterialDialog dialog) {
         int i = R.drawable.ic_action_sort_up;
         if (this.mSortType != FileComparator.SORT_NAME) {
-            dialog.findViewById(R.id.image_sort_name).setVisibility(4);
+            dialog.findViewById(R.id.image_sort_name).setVisibility(View.INVISIBLE);
         } else {
-            dialog.findViewById(R.id.image_sort_name).setVisibility(0);
+            dialog.findViewById(R.id.image_sort_name).setVisibility(View.VISIBLE);
             ((ImageView) dialog.findViewById(R.id.image_sort_name)).setImageResource(this.mSortDirection == FileComparator.SORT_UP ? R.drawable.ic_action_sort_up : R.drawable.ic_action_sort_down);
         }
         if (this.mSortType != FileComparator.SORT_DATE) {
-            dialog.findViewById(R.id.image_sort_date).setVisibility(4);
+            dialog.findViewById(R.id.image_sort_date).setVisibility(View.INVISIBLE);
         } else {
-            dialog.findViewById(R.id.image_sort_date).setVisibility(0);
+            dialog.findViewById(R.id.image_sort_date).setVisibility(View.VISIBLE);
             ((ImageView) dialog.findViewById(R.id.image_sort_date)).setImageResource(this.mSortDirection == FileComparator.SORT_UP ? R.drawable.ic_action_sort_up : R.drawable.ic_action_sort_down);
         }
         if (this.mSortType != FileComparator.SORT_SIZE) {
-            dialog.findViewById(R.id.image_sort_size).setVisibility(4);
+            dialog.findViewById(R.id.image_sort_size).setVisibility(View.INVISIBLE);
         } else {
-            dialog.findViewById(R.id.image_sort_size).setVisibility(0);
+            dialog.findViewById(R.id.image_sort_size).setVisibility(View.VISIBLE);
             ((ImageView) dialog.findViewById(R.id.image_sort_size)).setImageResource(this.mSortDirection == FileComparator.SORT_UP ? R.drawable.ic_action_sort_up : R.drawable.ic_action_sort_down);
         }
         if (this.mSortType != FileComparator.SORT_TYPE) {
-            dialog.findViewById(R.id.image_sort_type).setVisibility(4);
+            dialog.findViewById(R.id.image_sort_type).setVisibility(View.INVISIBLE);
             return;
         }
-        dialog.findViewById(R.id.image_sort_type).setVisibility(0);
+        dialog.findViewById(R.id.image_sort_type).setVisibility(View.VISIBLE);
         ImageView imageView = (ImageView) dialog.findViewById(R.id.image_sort_type);
         if (this.mSortDirection != FileComparator.SORT_UP) {
             i = R.drawable.ic_action_sort_down;
