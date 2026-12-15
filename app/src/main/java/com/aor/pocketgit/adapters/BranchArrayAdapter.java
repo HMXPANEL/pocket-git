@@ -26,7 +26,7 @@ public class BranchArrayAdapter extends ArrayAdapter<Ref> {
         if (name.startsWith(Constants.R_HEADS)) {
             name = name.substring(11);
         }
-        ((TextView) convertView.findViewById(16908308)).setText(name);
+        ((TextView) convertView.findViewById(android.R.id.text1)).setText(name);
         return convertView;
     }
 
